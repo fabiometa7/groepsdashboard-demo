@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Groepsdashboard Bambino's (demo)</title>
+<style>
+  :root { --bg:#f3f6fb; --card:#fff; --ink:#14213d; --mute:#5b6b85; --line:#dde5f0; --blue:#1e6fe0; --red:#d92d20; --redbg:#fff1f0; --amber:#b86e00; --amberbg:#fff7e6; --green:#177a43; --greenbg:#e9f8ef; --sleep:#5b4bd6; --sleepbg:#efedff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
+  header { background:#fff; border-bottom:1px solid var(--line); padding:14px 20px; display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:5; }
+  h1 { margin:0; font-size:22px; }
+  h1 small { display:block; font-size:13px; font-weight:500; color:var(--mute); }
+  .demo { background:#ffe58a; color:#5a4300; font-size:12px; font-weight:700; padding:3px 8px; border-radius:6px; margin-left:8px; vertical-align:middle; }
+  .stats { display:flex; gap:10px; flex-wrap:wrap; }
+  .stat { background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:6px 14px; text-align:center; min-width:88px; }
+  .stat b { display:block; font-size:24px; line-height:1.1; }
+  .stat span { font-size:12px; color:var(--mute); }
+  .stat.bad { background:var(--redbg); border-color:#f3b4ae; } .stat.bad b { color:var(--red); }
+  .stat.good b { color:var(--green); }
+  .tools { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  button, .btn { font:600 14px/1 inherit; border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:10px; padding:10px 14px; cursor:pointer; }
+  button:hover { border-color:var(--blue); }
+  :focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+  .alert { margin:16px 20px 0; padding:12px 16px; border-radius:12px; font-weight:600; }
+  .alert.bad { background:var(--redbg); color:var(--red); border:1px solid #f3b4ae; }
+  .alert.good { background:var(--greenbg); color:var(--green); border:1px solid #b5e3c7; }
+  main { padding:16px 20px 40px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:14px; }
+  .kid { background:var(--card); border:2px solid var(--line); border-radius:16px; padding:14px 16px; }
+  .kid.urgent { border-color:var(--red); background:var(--redbg); }
+  .kid.sleeping { background:var(--sleepbg); border-color:#cfc9ff; }
+  .kid.absent { opacity:.6; }
+  .top { display:flex; align-items:center; gap:12px; }
+  .av { width:46px; height:46px; border-radius:50%; display:grid; place-items:center; color:#fff; font-weight:700; font-size:20px; flex:none; }
+  .name { font-size:24px; font-weight:800; line-height:1.15; }
+  .kid.urgent .name { color:var(--red); }
+  .kid.urgent .name::before { content:"! "; }
+  .age { font-size:13px; color:var(--mute); }
+  .tag { margin-left:auto; font-size:12px; font-weight:700; padding:4px 9px; border-radius:999px; background:var(--bg); color:var(--mute); white-space:nowrap; }
+  .tag.sl { background:var(--sleepbg); color:var(--sleep); } .tag.bad { background:var(--red); color:#fff; }
+  .chips { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0 8px; }
+  .chip { border-radius:12px; padding:8px 10px; background:var(--greenbg); color:var(--green); }
+  .chip.warn { background:var(--amberbg); color:var(--amber); }
+  .chip.bad { background:var(--red); color:#fff; }
+  .chip.na { background:var(--bg); color:var(--mute); }
+  .chip small { display:block; font-size:12px; font-weight:600; opacity:.9; }
+  .chip b { font-size:19px; }
+  .why { font-size:14px; font-weight:700; color:var(--red); margin:0 0 6px; }
+  .tl { position:relative; height:26px; background:var(--bg); border-radius:8px; margin:6px 0 10px; overflow:hidden; }
+  .tl .s { position:absolute; top:0; bottom:0; background:#c9c3ff; }
+  .tl .e { position:absolute; top:3px; font-size:14px; transform:translateX(-50%); }
+  .tl .now { position:absolute; top:0; bottom:0; width:2px; background:var(--ink); }
+  .acts { display:flex; gap:6px; flex-wrap:wrap; }
+  .acts button { padding:9px 12px; }
+  .sec { margin:26px 0 8px; font-size:14px; font-weight:700; color:var(--mute); text-transform:uppercase; letter-spacing:.06em; }
+  dialog { border:none; border-radius:16px; padding:22px; max-width:440px; width:92%; }
+  dialog::backdrop { background:rgba(20,33,61,.45); }
+  dialog label { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:12px 0; }
+  dialog input[type=number] { width:80px; padding:8px; font-size:16px; border:1px solid var(--line); border-radius:8px; }
+  footer { padding:0 20px 30px; color:var(--mute); font-size:13px; }
+  @media (prefers-reduced-motion:no-preference) { .kid.urgent { animation:pulse 2.4s ease-in-out infinite; } }
+  @keyframes pulse { 50% { box-shadow:0 0 0 6px rgba(217,45,32,.16); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Bambino's<span class="demo">DEMO-DATA</span><small id="date"></small></h1>
+  <div class="stats" id="stats" aria-live="polite"></div>
+  <div class="tools">
+    <button id="sort">Sorteer: aandacht eerst</button>
+    <button id="settings">Instellingen</button>
+    <button id="load">Data laden…</button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+  </div>
+</header>
+
+<div id="alert" class="alert" role="status"></div>
+<main>
+  <div class="grid" id="present"></div>
+  <div class="sec" id="abs-h" hidden>Afwezig</div>
+  <div class="grid" id="absent"></div>
+</main>
+<footer>Rood = er is te lang niets geregistreerd (eten, luier of slapen). Oranje = bijna. De regel onder de naam zegt wat er mist. Alle namen en gegevens zijn verzonnen.</footer>
+
+<dialog id="dlg">
+  <h2 style="margin-top:0">Instellingen</h2>
+  <label>Maximaal uren zonder fles of eten <input type="number" id="s-eat" min="1" max="8" step="0.5"></label>
+  <label>Maximaal uren zonder luier <input type="number" id="s-dia" min="1" max="8" step="0.5"></label>
+  <label>Maximaal uren wakker zonder slaap <input type="number" id="s-awake" min="1" max="8" step="0.5"></label>
+  <label>Medewerkers aanwezig <input type="number" id="s-staff" min="0" max="12" step="1"></label>
+  <label>Open van / tot (uur) <span><input type="number" id="s-open" min="5" max="12"> <input type="number" id="s-close" min="13" max="22"></span></label>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px"><button id="close">Sluiten</button></div>
+</dialog>
+
+<script>
+const $ = s => document.querySelector(s);
+const cfg = Object.assign({ eat:3, dia:3, awake:3, staff:2, open:6.5, close:17.5 }, JSON.parse(localStorage.getItem("cfg") || "{}"));
+const save = () => localStorage.setItem("cfg", JSON.stringify(cfg));
+let sortUrgent = true;
+
+// ---- demo data (alle namen verzonnen), tijden relatief aan nu ----
+const ago = m => Date.now() - m * 60000;
+let kids = [
+  k("Noor", 5, "#e8590c", ago(240), [["fles",50],["luier",60],["slaap",150,100]]),
+  k("Sem", 7, "#1c7ed6", ago(250), [["fles",200],["luier",90],["slaap",150,100]], "Allergie: koemelk"),
+  k("Lotte", 4, "#9c36b5", ago(250), [["fles",70],["luier",225],["slaap",180,130]]),
+  k("Finn", 9, "#2b8a3e", ago(220), [["fles",95],["luier",40],["slaap",40,null]]),
+  k("Mila", 6, "#c2255c", ago(250), [["fles",145],["luier",100],["slaap",230,140]]),
+  k("Daan", 8, "#0b7285", ago(240), [["fles",60],["luier",75],["slaap",0,0]], "Medicatie om 14:00"),
+  k("Jules", 10, "#5f3dc4", null, [], "", "Ziek gemeld")
+];
+function k(name, months, color, arrive, ev, note="", absent="") {
+  const events = [];
+  ev.forEach(([t, a, b]) => { if (t === "slaap") { if (a === 0 && b === 0) return; events.push({ t, start: ago(a), end: b === null ? null : ago(b) }); } else events.push({ t, at: ago(a) }); });
+  return { name, months, color, arrive, events, note, absent };
+}
+
+// ---- berekening ----
+const last = (c, types) => Math.max(0, ...c.events.filter(e => types.includes(e.t)).map(e => e.at));
+const sleepingNow = c => c.events.some(e => e.t === "slaap" && e.end === null);
+function since(c, kind) {
+  const now = Date.now(), base = c.arrive || now;
+  if (kind === "eat") return (now - (last(c, ["fles","eten"]) || base)) / 60000;
+  if (kind === "dia") return (now - (last(c, ["luier"]) || base)) / 60000;
+  if (sleepingNow(c)) return null;
+  const ends = c.events.filter(e => e.t === "slaap" && e.end).map(e => e.end);
+  return (now - (ends.length ? Math.max(...ends) : base)) / 60000;
+}
+const limit = kind => ({ eat:cfg.eat, dia:cfg.dia, awake:cfg.awake }[kind]) * 60;
+function level(c, kind) { const m = since(c, kind); if (m === null) return "sl"; const l = limit(kind); return m >= l ? "bad" : m >= l * .8 ? "warn" : "ok"; }
+const fmt = m => m === null ? "slaapt" : (m >= 60 ? Math.floor(m / 60) + "u " : "") + Math.round(m % 60) + "m";
+const LBL = { eat:["Fles / eten","geen fles of eten"], dia:["Luier","geen luier"], awake:["Wakker","te lang wakker zonder slaap"] };
+function issues(c) { return ["eat","dia","awake"].filter(x => level(c, x) === "bad"); }
+
+// ---- weergave ----
+function card(c) {
+  const isAbs = !!c.absent, bad = isAbs ? [] : issues(c), sl = !isAbs && sleepingNow(c);
+  const el = document.createElement("article");
+  el.className = "kid" + (bad.length ? " urgent" : "") + (sl ? " sleeping" : "") + (isAbs ? " absent" : "");
+  const chips = isAbs ? "" : ["eat","dia","awake"].map(x => {
+    const lv = level(c, x), m = since(c, x);
+    return `<div class="chip ${lv === "sl" ? "na" : lv === "ok" ? "" : lv}"><small>${LBL[x][0]}</small><b>${lv === "sl" ? "slaapt" : fmt(m)}</b></div>`;
+  }).join("");
+  const why = bad.length ? `<p class="why">Mist: ${bad.map(x => LBL[x][1]).join(" en ")}</p>` : "";
+  const o = cfg.open * 60, cl = cfg.close * 60, pos = t => { const d = new Date(t), m = d.getHours() * 60 + d.getMinutes(); return Math.max(0, Math.min(100, (m - o) / (cl - o) * 100)); };
+  const tl = isAbs ? "" : `<div class="tl" aria-hidden="true">` +
+    c.events.filter(e => e.t === "slaap").map(e => `<div class="s" style="left:${pos(e.start)}%;width:${Math.max(.8, pos(e.end || Date.now()) - pos(e.start))}%"></div>`).join("") +
+    c.events.filter(e => e.t !== "slaap").map(e => `<div class="e" style="left:${pos(e.at)}%">${{fles:"🍼",eten:"🍎",luier:"🧷"}[e.t]}</div>`).join("") +
+    `<div class="now" style="left:${pos(Date.now())}%"></div></div>`;
+  const tag = isAbs ? `<span class="tag">${c.absent}</span>` : bad.length ? `<span class="tag bad">Aandacht</span>` : sl ? `<span class="tag sl">Slaapt</span>` : "";
+  const acts = isAbs ? "" : `<div class="acts"><button data-a="fles">+ Fles</button><button data-a="eten">+ Eten</button><button data-a="luier">+ Luier</button><button data-a="slaap">${sl ? "Wakker" : "Slapen"}</button></div>`;
+  el.innerHTML = `<div class="top"><div class="av" style="background:${c.color}" aria-hidden="true">${c.name[0]}</div><div><div class="name">${c.name}</div><div class="age">${c.months} maanden${c.note ? " · " + c.note : ""}</div></div>${tag}</div>${why}${chips}${tl}${acts}`;
+  el.querySelectorAll("[data-a]").forEach(b => b.addEventListener("click", () => { act(c, b.dataset.a); render(); }));
+  return el;
+}
+function act(c, a) {
+  const now = Date.now();
+  if (a === "slaap") { const open = c.events.find(e => e.t === "slaap" && e.end === null); if (open) open.end = now; else c.events.push({ t: "slaap", start: now, end: null }); }
+  else c.events.push({ t: a, at: now });
+}
+function render() {
+  const pres = kids.filter(c => !c.absent), abs = kids.filter(c => c.absent);
+  const score = c => issues(c).length * 100 + ["eat","dia","awake"].filter(x => level(c, x) === "warn").length * 10;
+  pres.sort((a, b) => sortUrgent ? score(b) - score(a) || a.name.localeCompare(b.name) : a.name.localeCompare(b.name));
+  $("#present").replaceChildren(...pres.map(card));
+  $("#absent").replaceChildren(...abs.map(card)); $("#abs-h").hidden = !abs.length;
+  const needy = pres.filter(c => issues(c).length), need = Math.ceil(pres.length / 3);
+  $("#stats").innerHTML = `<div class="stat"><b>${pres.length}</b><span>aanwezig</span></div>` +
+    `<div class="stat ${cfg.staff >= need ? "good" : "bad"}"><b>${cfg.staff} / ${need}</b><span>medewerkers (1:3)</span></div>` +
+    `<div class="stat ${needy.length ? "bad" : "good"}"><b>${needy.length}</b><span>hebben aandacht nodig</span></div>`;
+  const al = $("#alert");
+  al.className = "alert " + (needy.length ? "bad" : "good");
+  al.textContent = needy.length ? `Let op: ${needy.map(c => c.name).join(", ")} ${needy.length > 1 ? "missen" : "mist"} iets. Zie de rode kaarten.` : "Alles bij. Geen kind mist iets.";
+  $("#date").textContent = new Date().toLocaleDateString("nl-NL", { weekday:"long", day:"numeric", month:"long" }) + " · bijgewerkt " + new Date().toLocaleTimeString("nl-NL", { hour:"2-digit", minute:"2-digit" });
+}
+$("#sort").onclick = () => { sortUrgent = !sortUrgent; $("#sort").textContent = sortUrgent ? "Sorteer: aandacht eerst" : "Sorteer: alfabetisch"; render(); };
+
+// instellingen
+const dlg = $("#dlg"), map = { "s-eat":"eat", "s-dia":"dia", "s-awake":"awake", "s-staff":"staff", "s-open":"open", "s-close":"close" };
+$("#settings").onclick = () => { for (const id in map) $("#" + id).value = cfg[map[id]]; dlg.showModal(); };
+$("#close").onclick = () => dlg.close();
+for (const id in map) $("#" + id).addEventListener("input", e => { const v = parseFloat(e.target.value); if (!isNaN(v)) { cfg[map[id]] = v; save(); render(); } });
+
+// echte data later: JSON laden (zie README)
+$("#load").onclick = () => $("#file").click();
+$("#file").onchange = async e => {
+  try {
+    const d = JSON.parse(await e.target.files[0].text());
+    const pal = ["#e8590c","#1c7ed6","#9c36b5","#2b8a3e","#c2255c","#0b7285","#5f3dc4"];
+    kids = d.children.map((c, i) => ({ name: c.name, months: c.months ?? "?", color: pal[i % pal.length], arrive: c.arrive ? Date.parse(c.arrive) : null, note: c.note || "", absent: c.absent || "",
+      events: (c.events || []).map(ev => ev.type === "slaap" ? { t:"slaap", start: Date.parse(ev.start), end: ev.end ? Date.parse(ev.end) : null } : { t: ev.type, at: Date.parse(ev.time) }) }));
+    $(".demo").hidden = true; render();
+  } catch (err) { alert("Kan dit bestand niet lezen. Zie de README voor het formaat."); }
+  e.target.value = "";
+};
+render(); setInterval(render, 30000);
+</script>
+</body>
+</html>
