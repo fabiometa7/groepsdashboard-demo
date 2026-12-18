@@ -17,4 +17,4 @@ Menu "Data laden..." leest een JSON-bestand:
 `type`: fles, eten, luier of slaap. `end` leeg = slaapt nog. `absent`: reden, bijvoorbeeld "Ziek gemeld".
 
 ## Privacy
-Echte kindgegevens zijn persoonsgegevens (AVG). Zet het dashboard niet op GitHub Pages of een publieke site met echte data. Open het lokaal of host het intern na akkoord van Korein/de organisatie.
+Echte kindgegevens zijn persoonsgegevens (AVG). Zet het dashboard niet op GitHub Pages of een publieke site met echte data. Open het lokaal of host het intern na akkoord van de organisatie.
