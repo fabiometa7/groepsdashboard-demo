@@ -150,7 +150,7 @@ function card(c) {
     `<div class="now" style="left:${pos(Date.now())}%"></div></div>`;
   const tag = isAbs ? `<span class="tag">${c.absent}</span>` : bad.length ? `<span class="tag bad">Aandacht</span>` : sl ? `<span class="tag sl">Slaapt</span>` : "";
   const acts = isAbs ? "" : `<div class="acts"><button data-a="fles">+ Fles</button><button data-a="eten">+ Eten</button><button data-a="luier">+ Luier</button><button data-a="slaap">${sl ? "Wakker" : "Slapen"}</button></div>`;
-  el.innerHTML = `<div class="top"><div class="av" style="background:${c.color}" aria-hidden="true">${c.name[0]}</div><div><div class="name">${c.name}</div><div class="age">${c.months} maanden${c.note ? " · " + c.note : ""}</div></div>${tag}</div>${why}${chips}${tl}${acts}`;
+  el.innerHTML = `<div class="top"><div class="av" style="background:${c.color}" aria-hidden="true">${c.name[0]}</div><div><div class="name">${c.name}</div><div class="age">${c.months} maanden${c.note ? " · " + c.note : ""}</div></div>${tag}</div>${why}<div class="chips">${chips}</div>${tl}${acts}`;
   el.querySelectorAll("[data-a]").forEach(b => b.addEventListener("click", () => { act(c, b.dataset.a); render(); }));
   return el;
 }
