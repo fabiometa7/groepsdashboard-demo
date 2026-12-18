@@ -58,6 +58,15 @@
   dialog::backdrop { background:rgba(20,33,61,.45); }
   dialog label { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:12px 0; }
   dialog input[type=number] { width:80px; padding:8px; font-size:16px; border:1px solid var(--line); border-radius:8px; }
+  details { margin-top:10px; border-top:1px solid var(--line); padding-top:8px; }
+  summary { cursor:pointer; font-weight:600; font-size:14px; color:var(--mute); padding:6px 0; }
+  .ev { display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid var(--line); font-size:15px; }
+  .ev:last-child { border-bottom:none; }
+  .ev .l { flex:1; font-weight:600; }
+  .ev input[type=time] { font:inherit; padding:6px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .ev .del { padding:8px 11px; color:var(--red); border-color:#f3b4ae; }
+  #toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); background:var(--ink); color:#fff; padding:12px 16px; border-radius:12px; display:flex; gap:14px; align-items:center; z-index:20; box-shadow:0 8px 24px rgba(0,0,0,.25); max-width:92%; }
+  #toast button { background:#fff; }
   footer { padding:0 20px 30px; color:var(--mute); font-size:13px; }
   @media (prefers-reduced-motion:no-preference) { .kid.urgent { animation:pulse 2.4s ease-in-out infinite; } }
   @keyframes pulse { 50% { box-shadow:0 0 0 6px rgba(217,45,32,.16); } }
@@ -68,6 +77,7 @@
   <h1>Babygroep<span class="demo">DEMO-DATA</span><small id="date"></small></h1>
   <div class="stats" id="stats" aria-live="polite"></div>
   <div class="tools">
+    <button id="undo" disabled>Ongedaan maken</button>
     <button id="sort">Sorteer: aandacht eerst</button>
     <button id="settings">Instellingen</button>
     <button id="load">Data laden…</button>
@@ -82,6 +92,8 @@
   <div class="grid" id="absent"></div>
 </main>
 <footer>Rood = er is te lang niets geregistreerd (eten, luier of slapen). Oranje = bijna. De regel onder de naam zegt wat er mist. Alle namen en gegevens zijn verzonnen.</footer>
+
+<div id="toast" role="status" hidden></div>
 
 <dialog id="dlg">
   <h2 style="margin-top:0">Instellingen</h2>
@@ -152,12 +164,52 @@ function card(c) {
   const acts = isAbs ? "" : `<div class="acts"><button data-a="fles">+ Fles</button><button data-a="eten">+ Eten</button><button data-a="luier">+ Luier</button><button data-a="slaap">${sl ? "Wakker" : "Slapen"}</button></div>`;
   el.innerHTML = `<div class="top"><div class="av" style="background:${c.color}" aria-hidden="true">${c.name[0]}</div><div><div class="name">${c.name}</div><div class="age">${c.months} maanden${c.note ? " · " + c.note : ""}</div></div>${tag}</div>${why}<div class="chips">${chips}</div>${tl}${acts}`;
   el.querySelectorAll("[data-a]").forEach(b => b.addEventListener("click", () => { act(c, b.dataset.a); render(); }));
+  if (!isAbs) el.append(evPanel(c));
   return el;
 }
+const undoStack = [], openSet = new Set();
+let toastT;
+const snap = () => { undoStack.push(JSON.stringify(kids.map(c => c.events))); if (undoStack.length > 40) undoStack.shift(); $("#undo").disabled = false; };
+function doUndo() {
+  if (!undoStack.length) return;
+  const st = JSON.parse(undoStack.pop()); kids.forEach((c, i) => c.events = st[i]);
+  $("#undo").disabled = !undoStack.length; toast("Laatste wijziging ongedaan gemaakt", false); render();
+}
+function toast(msg, withUndo) {
+  const t = $("#toast"); t.replaceChildren(Object.assign(document.createElement("span"), { textContent: msg }));
+  if (withUndo) { const b = document.createElement("button"); b.textContent = "Ongedaan maken"; b.onclick = () => { t.hidden = true; doUndo(); }; t.append(b); }
+  t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 8000);
+}
+const hm = t => t ? new Date(t).toTimeString().slice(0, 5) : "";
+const withTime = (old, v) => { const d = new Date(old || Date.now()); const [h, m] = v.split(":"); d.setHours(+h, +m, 0, 0); return d.getTime(); };
+const NAMES = { fles:"Fles", eten:"Eten", luier:"Luier", slaap:"Slaap" };
+function evPanel(c) {
+  const list = c.events.map((e, i) => ({ e, i })).sort((a, b) => (b.e.at || b.e.start) - (a.e.at || a.e.start));
+  const det = document.createElement("details"); det.open = openSet.has(c.name);
+  det.addEventListener("toggle", () => det.open ? openSet.add(c.name) : openSet.delete(c.name));
+  const sum = document.createElement("summary"); sum.textContent = `Registraties van vandaag (${list.length}): aanpassen of verwijderen`; det.append(sum);
+  if (!list.length) det.append(Object.assign(document.createElement("div"), { className: "age", textContent: "Nog niets geregistreerd." }));
+  list.forEach(({ e, i }) => {
+    const row = document.createElement("div"); row.className = "ev";
+    const l = document.createElement("span"); l.className = "l"; l.textContent = NAMES[e.t]; row.append(l);
+    const inp = (val, fn, label) => { const x = document.createElement("input"); x.type = "time"; x.value = hm(val); x.setAttribute("aria-label", label);
+      x.addEventListener("change", () => { snap(); fn(x.value); render(); }); return x; };
+    if (e.t === "slaap") {
+      row.append(inp(e.start, v => { if (v) e.start = withTime(e.start, v); }, "Begin slaap"), document.createTextNode("tot"),
+        inp(e.end, v => { e.end = v ? withTime(e.end || Date.now(), v) : null; }, "Einde slaap (leeg = slaapt nog)"));
+    } else row.append(inp(e.at, v => { if (v) e.at = withTime(e.at, v); }, "Tijd " + NAMES[e.t]));
+    const del = document.createElement("button"); del.className = "del"; del.textContent = "Verwijder"; del.setAttribute("aria-label", `Verwijder ${NAMES[e.t]} van ${c.name}`);
+    del.onclick = () => { snap(); c.events.splice(i, 1); toast(`${NAMES[e.t]} van ${c.name} verwijderd`, true); render(); };
+    row.append(del); det.append(row);
+  });
+  return det;
+}
 function act(c, a) {
+  snap();
   const now = Date.now();
   if (a === "slaap") { const open = c.events.find(e => e.t === "slaap" && e.end === null); if (open) open.end = now; else c.events.push({ t: "slaap", start: now, end: null }); }
   else c.events.push({ t: a, at: now });
+  toast(a === "slaap" ? (c.events.some(e => e.t === "slaap" && e.end === null) ? `${c.name} slaapt` : `${c.name} is wakker`) + " geregistreerd" : `${NAMES[a]} geregistreerd voor ${c.name}`, true);
 }
 function render() {
   const pres = kids.filter(c => !c.absent), abs = kids.filter(c => c.absent);
@@ -174,6 +226,7 @@ function render() {
   al.textContent = needy.length ? `Let op: ${needy.map(c => c.name).join(", ")} ${needy.length > 1 ? "missen" : "mist"} iets. Zie de rode kaarten.` : "Alles bij. Geen kind mist iets.";
   $("#date").textContent = new Date().toLocaleDateString("nl-NL", { weekday:"long", day:"numeric", month:"long" }) + " · bijgewerkt " + new Date().toLocaleTimeString("nl-NL", { hour:"2-digit", minute:"2-digit" });
 }
+$("#undo").onclick = doUndo;
 $("#sort").onclick = () => { sortUrgent = !sortUrgent; $("#sort").textContent = sortUrgent ? "Sorteer: aandacht eerst" : "Sorteer: alfabetisch"; render(); };
 
 // instellingen
@@ -194,7 +247,7 @@ $("#file").onchange = async e => {
   } catch (err) { alert("Kan dit bestand niet lezen. Zie de README voor het formaat."); }
   e.target.value = "";
 };
-render(); setInterval(render, 30000);
+render(); setInterval(() => { if (!(document.activeElement && document.activeElement.type === "time")) render(); }, 30000);
 </script>
 </body>
 </html>
