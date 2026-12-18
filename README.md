@@ -1,4 +1,4 @@
-# Groepsdashboard Bambino's (demo)
+# Groepsdashboard babygroep (demo)
 
 Eén scherm voor invallers: wie heeft aandacht nodig? Rode naam + regel "Mist: ..." als er te lang niets is geregistreerd (fles/eten, luier, slaap). Oranje = bijna.
 
