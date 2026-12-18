@@ -5,249 +5,395 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Groepsdashboard babygroep (demo)</title>
 <style>
-  :root { --bg:#f3f6fb; --card:#fff; --ink:#14213d; --mute:#5b6b85; --line:#dde5f0; --blue:#1e6fe0; --red:#d92d20; --redbg:#fff1f0; --amber:#b86e00; --amberbg:#fff7e6; --green:#177a43; --greenbg:#e9f8ef; --sleep:#5b4bd6; --sleepbg:#efedff; }
+  :root { --bg:#f3f6fb; --card:#fff; --ink:#14213d; --mute:#5b6b85; --line:#dde5f0; --blue:#1e6fe0; --blue2:#0f4fb0; --red:#d92d20; --redbg:#fff1f0; --amber:#b86e00; --amberbg:#fff7e6; --green:#177a43; --greenbg:#e9f8ef; --sleep:#5b4bd6; --sleepbg:#efedff; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
-  header { background:#fff; border-bottom:1px solid var(--line); padding:14px 20px; display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:5; }
-  h1 { margin:0; font-size:22px; }
-  h1 small { display:block; font-size:13px; font-weight:500; color:var(--mute); }
-  .demo { background:#ffe58a; color:#5a4300; font-size:12px; font-weight:700; padding:3px 8px; border-radius:6px; margin-left:8px; vertical-align:middle; }
-  .stats { display:flex; gap:10px; flex-wrap:wrap; }
-  .stat { background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:6px 14px; text-align:center; min-width:88px; }
-  .stat b { display:block; font-size:24px; line-height:1.1; }
-  .stat span { font-size:12px; color:var(--mute); }
-  .stat.bad { background:var(--redbg); border-color:#f3b4ae; } .stat.bad b { color:var(--red); }
-  .stat.good b { color:var(--green); }
-  .tools { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  h1 { margin:0; font-size:20px; } h2 { margin:0 0 10px; font-size:20px; }
+  .top { background:var(--blue); color:#fff; padding:12px 20px; display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; justify-content:space-between; }
+  .top small { display:block; font-size:13px; opacity:.9; font-weight:400; }
+  .demo { background:#ffe58a; color:#5a4300; font-size:11px; font-weight:800; padding:2px 7px; border-radius:6px; margin-left:8px; vertical-align:middle; }
+  .tools { display:flex; gap:8px; flex-wrap:wrap; }
   button, .btn { font:600 14px/1 inherit; border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:10px; padding:10px 14px; cursor:pointer; }
-  button:hover { border-color:var(--blue); }
-  :focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
-  .alert { margin:16px 20px 0; padding:12px 16px; border-radius:12px; font-weight:600; }
-  .alert.bad { background:var(--redbg); color:var(--red); border:1px solid #f3b4ae; }
-  .alert.good { background:var(--greenbg); color:var(--green); border:1px solid #b5e3c7; }
-  main { padding:16px 20px 40px; }
+  button:hover:not(:disabled) { border-color:var(--blue); } button:disabled { opacity:.45; cursor:default; }
+  .top button { background:rgba(255,255,255,.15); color:#fff; border-color:rgba(255,255,255,.35); }
+  .top button:disabled { opacity:.4; }
+  .pri { background:var(--blue); color:#fff; border-color:var(--blue); }
+  :focus-visible { outline:3px solid #ffb703; outline-offset:2px; }
+  .tabs { display:flex; gap:4px; overflow-x:auto; background:#fff; border-bottom:1px solid var(--line); padding:0 14px; position:sticky; top:0; z-index:6; }
+  .tabs button { border:none; border-bottom:4px solid transparent; border-radius:0; background:none; padding:14px 14px 10px; font-size:15px; white-space:nowrap; }
+  .tabs button.on { border-bottom-color:var(--blue); color:var(--blue2); }
+  .bdg { display:inline-block; min-width:20px; padding:1px 6px; border-radius:999px; background:var(--red); color:#fff; font-size:12px; margin-left:6px; }
+  .bdg.gr { background:var(--blue); }
+  #alert { margin:14px 20px 0; padding:11px 14px; border-radius:12px; font-weight:600; display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; }
+  #alert.bad { background:var(--redbg); color:var(--red); border:1px solid #f3b4ae; } #alert.good { background:var(--greenbg); color:var(--green); border:1px solid #b5e3c7; }
+  #alert button { background:var(--red); color:#fff; border-color:var(--red); padding:7px 12px; }
+  main { padding:16px 20px 60px; }
+  .stats { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+  .stat { background:#fff; border:1px solid var(--line); border-radius:12px; padding:8px 16px; text-align:center; min-width:104px; }
+  .stat b { display:block; font-size:26px; line-height:1.1; } .stat span { font-size:12px; color:var(--mute); }
+  .stat.bad { background:var(--redbg); border-color:#f3b4ae; } .stat.bad b { color:var(--red); } .stat.good b { color:var(--green); }
+  .bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:0 0 14px; }
+  .bar input[type=search] { font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:10px; min-width:160px; }
   .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:14px; }
   .kid { background:var(--card); border:2px solid var(--line); border-radius:16px; padding:14px 16px; }
-  .kid.urgent { border-color:var(--red); background:var(--redbg); }
-  .kid.sleeping { background:var(--sleepbg); border-color:#cfc9ff; }
-  .kid.absent { opacity:.6; }
-  .top { display:flex; align-items:center; gap:12px; }
+  .kid.urgent { border-color:var(--red); background:var(--redbg); } .kid.sleeping { background:var(--sleepbg); border-color:#cfc9ff; } .kid.absent { opacity:.65; }
+  .kid.flash { animation:flash 1.6s ease 1; }
+  @keyframes flash { 30% { box-shadow:0 0 0 8px rgba(30,111,224,.35); } }
+  .top2 { display:flex; align-items:center; gap:12px; }
   .av { width:46px; height:46px; border-radius:50%; display:grid; place-items:center; color:#fff; font-weight:700; font-size:20px; flex:none; }
-  .name { font-size:24px; font-weight:800; line-height:1.15; }
-  .kid.urgent .name { color:var(--red); }
-  .kid.urgent .name::before { content:"! "; }
+  .name { font-size:23px; font-weight:800; line-height:1.15; } .name a { color:inherit; text-decoration:none; }
+  .urgent .name { color:var(--red); } .urgent .name::before { content:"! "; }
   .age { font-size:13px; color:var(--mute); }
   .tag { margin-left:auto; font-size:12px; font-weight:700; padding:4px 9px; border-radius:999px; background:var(--bg); color:var(--mute); white-space:nowrap; }
-  .tag.sl { background:var(--sleepbg); color:var(--sleep); } .tag.bad { background:var(--red); color:#fff; }
+  .tag.sl { background:var(--sleepbg); color:var(--sleep); } .tag.bad { background:var(--red); color:#fff; } .tag.al { background:var(--amberbg); color:var(--amber); }
+  .why { font-size:14px; font-weight:700; color:var(--red); margin:6px 0 0; }
   .chips { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0 8px; }
-  .chip { border-radius:12px; padding:8px 10px; background:var(--greenbg); color:var(--green); }
-  .chip.warn { background:var(--amberbg); color:var(--amber); }
-  .chip.bad { background:var(--red); color:#fff; }
-  .chip.na { background:var(--bg); color:var(--mute); }
-  .chip small { display:block; font-size:12px; font-weight:600; opacity:.9; }
-  .chip b { font-size:19px; }
-  .why { font-size:14px; font-weight:700; color:var(--red); margin:0 0 6px; }
+  .chip { border-radius:12px; padding:8px 10px; background:var(--greenbg); color:var(--green); } .chip.warn { background:var(--amberbg); color:var(--amber); } .chip.bad { background:var(--red); color:#fff; } .chip.na { background:var(--bg); color:var(--mute); }
+  .chip small { display:block; font-size:12px; font-weight:600; } .chip b { font-size:19px; }
+  .sched { font-size:13px; color:var(--mute); margin:0 0 6px; }
   .tl { position:relative; height:26px; background:var(--bg); border-radius:8px; margin:6px 0 10px; overflow:hidden; }
-  .tl .s { position:absolute; top:0; bottom:0; background:#c9c3ff; }
-  .tl .e { position:absolute; top:3px; font-size:14px; transform:translateX(-50%); }
-  .tl .now { position:absolute; top:0; bottom:0; width:2px; background:var(--ink); }
-  .acts { display:flex; gap:6px; flex-wrap:wrap; }
-  .acts button { padding:9px 12px; }
-  .sec { margin:26px 0 8px; font-size:14px; font-weight:700; color:var(--mute); text-transform:uppercase; letter-spacing:.06em; }
-  dialog { border:none; border-radius:16px; padding:22px; max-width:440px; width:92%; }
-  dialog::backdrop { background:rgba(20,33,61,.45); }
-  dialog label { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:12px 0; }
-  dialog input[type=number] { width:80px; padding:8px; font-size:16px; border:1px solid var(--line); border-radius:8px; }
-  details { margin-top:10px; border-top:1px solid var(--line); padding-top:8px; }
-  summary { cursor:pointer; font-weight:600; font-size:14px; color:var(--mute); padding:6px 0; }
-  .ev { display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid var(--line); font-size:15px; }
-  .ev:last-child { border-bottom:none; }
-  .ev .l { flex:1; font-weight:600; }
-  .ev input[type=time] { font:inherit; padding:6px; border:1px solid var(--line); border-radius:8px; background:#fff; }
-  .ev .del { padding:8px 11px; color:var(--red); border-color:#f3b4ae; }
+  .tl .s { position:absolute; top:0; bottom:0; background:#c9c3ff; } .tl .e { position:absolute; top:3px; font-size:14px; transform:translateX(-50%); } .tl .now { position:absolute; top:0; bottom:0; width:2px; background:var(--ink); }
+  .acts { display:flex; gap:6px; flex-wrap:wrap; } .acts button { padding:9px 11px; }
+  .acts button.blue { background:var(--blue); color:#fff; border-color:var(--blue); }
+  details { margin-top:10px; border-top:1px solid var(--line); padding-top:8px; } summary { cursor:pointer; font-weight:600; font-size:14px; color:var(--mute); padding:6px 0; }
+  .ev { display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid var(--line); font-size:15px; flex-wrap:wrap; } .ev:last-child { border:none; }
+  .ev .l { flex:1; font-weight:600; min-width:110px; } .ev input[type=time] { font:inherit; padding:6px; border:1px solid var(--line); border-radius:8px; }
+  .del { color:var(--red) !important; border-color:#f3b4ae !important; padding:8px 11px; }
+  .list { display:grid; gap:10px; }
+  .row { background:#fff; border:2px solid var(--line); border-radius:14px; padding:12px 14px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .row.urgent { border-color:var(--red); background:var(--redbg); } .row.absent { opacity:.65; } .row .info { flex:1 1 220px; min-width:0; }
+  .row .times { font-weight:600; } .strike { text-decoration:line-through; }
+  .links { display:flex; gap:14px; font-size:14px; flex-wrap:wrap; margin-top:4px; } .links a { color:var(--blue2); cursor:pointer; text-decoration:underline; }
+  .msg { background:#fff; border:2px solid var(--line); border-radius:14px; padding:12px 14px; }
+  .msg.unread { border-color:#f1c76b; background:#fffaf0; } .msg h3 { margin:0 0 4px; font-size:17px; } .msg p { margin:4px 0; } .msg small { color:var(--mute); }
+  .ph { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
+  .tile { background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; } .tile .img { aspect-ratio:1; display:grid; place-items:center; font-size:38px; color:#fff; background-size:cover; background-position:center; }
+  .tile .m { padding:8px 10px; font-size:13px; display:flex; gap:8px; align-items:center; } .tile .m div { flex:1; min-width:0; }
+  .cons { display:grid; grid-template-columns:1fr auto; gap:6px 12px; font-size:15px; margin:8px 0; } .yes { color:var(--green); font-weight:700; } .no { color:var(--red); font-weight:700; }
+  label.f { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:10px 0; } input[type=number], input[type=text], textarea, select { font:inherit; padding:8px; border:1px solid var(--line); border-radius:8px; }
+  input[type=number] { width:80px; } textarea { width:100%; min-height:70px; }
+  table { border-collapse:collapse; width:100%; font-size:14px; } th, td { border:1px solid var(--line); padding:6px 8px; text-align:center; } td.bad { background:var(--red); color:#fff; font-weight:700; } td.ok { background:var(--greenbg); }
+  dialog { border:none; border-radius:16px; padding:22px; max-width:640px; width:94%; } dialog::backdrop { background:rgba(20,33,61,.45); }
   #toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); background:var(--ink); color:#fff; padding:12px 16px; border-radius:12px; display:flex; gap:14px; align-items:center; z-index:20; box-shadow:0 8px 24px rgba(0,0,0,.25); max-width:92%; }
-  #toast button { background:#fff; }
-  footer { padding:0 20px 30px; color:var(--mute); font-size:13px; }
+  #toast[hidden] { display:none; }
+  .note { color:var(--mute); font-size:13px; margin:16px 0 0; }
   @media (prefers-reduced-motion:no-preference) { .kid.urgent { animation:pulse 2.4s ease-in-out infinite; } }
   @keyframes pulse { 50% { box-shadow:0 0 0 6px rgba(217,45,32,.16); } }
 </style>
 </head>
 <body>
-<header>
-  <h1>Babygroep<span class="demo">DEMO-DATA</span><small id="date"></small></h1>
-  <div class="stats" id="stats" aria-live="polite"></div>
+<div class="top">
+  <h1>Groepsdashboard · Babygroep<span class="demo">DEMO-DATA</span><small id="date"></small></h1>
   <div class="tools">
     <button id="undo" disabled>Ongedaan maken</button>
-    <button id="sort">Sorteer: aandacht eerst</button>
     <button id="settings">Instellingen</button>
     <button id="load">Data laden…</button>
     <input type="file" id="file" accept=".json,application/json" hidden>
   </div>
-</header>
-
-<div id="alert" class="alert" role="status"></div>
-<main>
-  <div class="grid" id="present"></div>
-  <div class="sec" id="abs-h" hidden>Afwezig</div>
-  <div class="grid" id="absent"></div>
-</main>
-<footer>Rood = er is te lang niets geregistreerd (eten, luier of slapen). Oranje = bijna. De regel onder de naam zegt wat er mist. Alle namen en gegevens zijn verzonnen.</footer>
-
+</div>
+<div class="tabs" id="tabs" role="tablist"></div>
+<div id="alert" role="status"></div>
+<main id="view"></main>
 <div id="toast" role="status" hidden></div>
-
-<dialog id="dlg">
-  <h2 style="margin-top:0">Instellingen</h2>
-  <label>Maximaal uren zonder fles of eten <input type="number" id="s-eat" min="1" max="8" step="0.5"></label>
-  <label>Maximaal uren zonder luier <input type="number" id="s-dia" min="1" max="8" step="0.5"></label>
-  <label>Maximaal uren wakker zonder slaap <input type="number" id="s-awake" min="1" max="8" step="0.5"></label>
-  <label>Medewerkers aanwezig <input type="number" id="s-staff" min="0" max="12" step="1"></label>
-  <label>Open van / tot (uur) <span><input type="number" id="s-open" min="5" max="12"> <input type="number" id="s-close" min="13" max="22"></span></label>
-  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px"><button id="close">Sluiten</button></div>
-</dialog>
+<dialog id="modal"></dialog>
 
 <script>
 const $ = s => document.querySelector(s);
-const cfg = Object.assign({ eat:3, dia:3, awake:3, staff:2, open:6.5, close:17.5 }, JSON.parse(localStorage.getItem("cfg") || "{}"));
-const save = () => localStorage.setItem("cfg", JSON.stringify(cfg));
-let sortUrgent = true;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const cfg = Object.assign({ eat:3, dia:3, awake:3, open:6.5, close:17.5 }, JSON.parse(localStorage.getItem("cfg") || "{}"));
+const saveCfg = () => localStorage.setItem("cfg", JSON.stringify(cfg));
 
-// ---- demo data (alle namen verzonnen), tijden relatief aan nu ----
+const TYPES = {
+  fles:{ l:"Flesvoeding", i:"🍼", eat:true, ph:"bijv. 180 cc" }, fruit:{ l:"Fruit eten", i:"🍎", eat:true, ph:"bijv. appel" }, groente:{ l:"Groentehapje", i:"🥦", eat:true, ph:"bijv. pompoen" },
+  drinken:{ l:"Drink moment", i:"🥤", ph:"bijv. water" }, tussendoor:{ l:"Tussendoortje", i:"🍪", eat:true, ph:"bijv. rijstwafel" }, lunch:{ l:"Lunch", i:"🍞", eat:true, ph:"bijv. 1 boterham" },
+  luier:{ l:"Luier", i:"🧷", ph:"nat / vies" }, slaap:{ l:"Slapen", i:"🛏️" }
+};
+const QUICK = ["fles","fruit","groente","drinken","tussendoor","lunch","luier","slaap"];
+const EATS = Object.keys(TYPES).filter(t => TYPES[t].eat);
+
+// ---------- demo data (alle namen verzonnen; tijden relatief aan nu) ----------
 const ago = m => Date.now() - m * 60000;
-let kids = [
-  k("Noor", 5, "#e8590c", ago(240), [["fles",50],["luier",60],["slaap",150,100]]),
-  k("Sem", 7, "#1c7ed6", ago(250), [["fles",200],["luier",90],["slaap",150,100]], "Allergie: koemelk"),
-  k("Lotte", 4, "#9c36b5", ago(250), [["fles",70],["luier",225],["slaap",180,130]]),
-  k("Finn", 9, "#2b8a3e", ago(220), [["fles",95],["luier",40],["slaap",40,null]]),
-  k("Mila", 6, "#c2255c", ago(250), [["fles",145],["luier",100],["slaap",230,140]]),
-  k("Daan", 8, "#0b7285", ago(240), [["fles",60],["luier",75],["slaap",0,0]], "Medicatie om 14:00"),
-  k("Jules", 10, "#5f3dc4", null, [], "", "Ziek gemeld")
-];
-function k(name, months, color, arrive, ev, note="", absent="") {
-  const events = [];
-  ev.forEach(([t, a, b]) => { if (t === "slaap") { if (a === 0 && b === 0) return; events.push({ t, start: ago(a), end: b === null ? null : ago(b) }); } else events.push({ t, at: ago(a) }); });
-  return { name, months, color, arrive, events, note, absent };
+function mk(o) {
+  const events = (o.ev || []).map(([t, a, b, d]) => t === "slaap" ? (a === 0 && b === 0 ? null : { t, start: ago(a), end: b === null ? null : ago(b) }) : { t, at: ago(a), d: d || "" }).filter(Boolean);
+  return Object.assign({ months:6, color:"#1c7ed6", arrive:"07:00", leave:"17:00", status:"aanwezig", base:ago(240), note:"", allergy:"", consent:{ foto:true, promo:false, naam:"Voornaam", dagboek:true }, iv:{}, report:false, events }, o, { events });
 }
+let kids = [
+  mk({ name:"Noor", months:5, color:"#e8590c", arrive:"07:00", leave:"16:30", note:"Flessen van 180 cc om de 3 à 4 uur. Slapen met speen.", ev:[["fles",50,0,"180 cc"],["luier",60,0,"nat"],["slaap",150,100]] }),
+  mk({ name:"Sem", months:7, color:"#1c7ed6", arrive:"06:30", leave:"17:30", allergy:"Koemelk", note:"Alleen eigen voeding uit de koelkast. Geen kruimels.", base:ago(250), ev:[["fles",200,0,"150 cc"],["luier",90,0,"nat"],["slaap",150,100]] }),
+  mk({ name:"Lotte", months:4, color:"#9c36b5", arrive:"07:30", leave:"17:00", iv:{ dia:2.5 }, note:"Luier elke 2,5 uur (gevoelige huid, zalf op aanvraag).", base:ago(250), ev:[["fles",70,0,"150 cc"],["luier",225,0,"vies"],["slaap",180,130]] }),
+  mk({ name:"Finn", months:9, color:"#2b8a3e", arrive:"08:00", leave:"17:30", note:"Slaapt het liefst in de ruststoel.", ev:[["fles",95,0,"210 cc"],["luier",40,0,"nat"],["slaap",40,null]] }),
+  mk({ name:"Mila", months:6, color:"#c2255c", arrive:"06:30", leave:"15:30", note:"9:30 fruit, 12:00 fles 180 cc, 15:00 snack + water.", base:ago(250), ev:[["fles",145,0,"180 cc"],["luier",100,0,"nat"],["slaap",230,140]] }),
+  mk({ name:"Daan", months:8, color:"#0b7285", arrive:"07:00", leave:"17:30", allergy:"Medicatie 14:00", consent:{ foto:false, promo:false, naam:"Voornaam", dagboek:true }, note:"Druppels om 14:00 (5 ml), door leidster te registreren.", ev:[["fles",60,0,"210 cc"],["luier",75,0,"nat"],["slaap",0,0]] }),
+  mk({ name:"Bram", months:10, color:"#e67700", arrive:"07:30", leave:"12:30", status:"vertrokken", ev:[["lunch",90,0,"boterham"],["luier",100,0,"nat"]] }),
+  mk({ name:"Jules", months:10, color:"#5f3dc4", arrive:"06:30", leave:"17:30", status:"ziek", ev:[] })
+];
+let msgs = [
+  { id:1, kid:"Sem", tag:"allergie", title:"Kindnotitie gewijzigd", text:"Allergie: koemelk. Alleen eigen voeding uit de koelkast.", time:"08:51", read:false },
+  { id:2, kid:"Daan", tag:"medicatie", title:"Medicatie vandaag", text:"14:00 druppels, 5 ml. Ouder heeft het flesje meegegeven.", time:"08:40", read:false },
+  { id:3, kid:"Noor", tag:"", title:"Kindnotitie gewijzigd", text:"Flessen van 180 cc om de 3 à 4 uur. Slapen tussendoor wisselen.", time:"08:30", read:true },
+  { id:4, kid:"Lotte", tag:"", title:"Bericht van ouder", text:"Vannacht slecht geslapen, mag vandaag extra slapen.", time:"07:35", read:false }
+];
+let photos = [
+  { kid:"Noor", time:"09:41", shared:false }, { kid:"Noor", time:"09:44", shared:false }, { kid:"Finn", time:"10:05", shared:true }, { kid:"Mila", time:"10:20", shared:false }, { kid:"Sem", time:"10:31", shared:true }
+];
+const SHIFTS = [[6.5, 17.5], [7, 12.5], [8, 16], [13, 17.5]];   // leidsters (demo): rond 12:30 is er even een gat
 
-// ---- berekening ----
-const last = (c, types) => Math.max(0, ...c.events.filter(e => types.includes(e.t)).map(e => e.at));
+// ---------- logica ----------
+const mins = hm => { const [h, m] = hm.split(":").map(Number); return h * 60 + m; };
+const isPresent = c => c.status === "aanwezig";
 const sleepingNow = c => c.events.some(e => e.t === "slaap" && e.end === null);
+const lastAt = (c, types) => Math.max(0, ...c.events.filter(e => types.includes(e.t)).map(e => e.at));
 function since(c, kind) {
-  const now = Date.now(), base = c.arrive || now;
-  if (kind === "eat") return (now - (last(c, ["fles","eten"]) || base)) / 60000;
-  if (kind === "dia") return (now - (last(c, ["luier"]) || base)) / 60000;
+  const now = Date.now();
+  if (kind === "eat") return (now - (lastAt(c, EATS) || c.base)) / 60000;
+  if (kind === "dia") return (now - (lastAt(c, ["luier"]) || c.base)) / 60000;
   if (sleepingNow(c)) return null;
   const ends = c.events.filter(e => e.t === "slaap" && e.end).map(e => e.end);
-  return (now - (ends.length ? Math.max(...ends) : base)) / 60000;
+  return (now - (ends.length ? Math.max(...ends) : c.base)) / 60000;
 }
-const limit = kind => ({ eat:cfg.eat, dia:cfg.dia, awake:cfg.awake }[kind]) * 60;
-function level(c, kind) { const m = since(c, kind); if (m === null) return "sl"; const l = limit(kind); return m >= l ? "bad" : m >= l * .8 ? "warn" : "ok"; }
+const limit = (c, kind) => (c.iv?.[kind] ?? cfg[kind]) * 60;
+function level(c, kind) { const m = since(c, kind); if (m === null) return "sl"; const l = limit(c, kind); return m >= l ? "bad" : m >= l * .8 ? "warn" : "ok"; }
 const fmt = m => m === null ? "slaapt" : (m >= 60 ? Math.floor(m / 60) + "u " : "") + Math.round(m % 60) + "m";
-const LBL = { eat:["Fles / eten","geen fles of eten"], dia:["Luier","geen luier"], awake:["Wakker","te lang wakker zonder slaap"] };
-function issues(c) { return ["eat","dia","awake"].filter(x => level(c, x) === "bad"); }
+const LBL = { eat:["Fles / eten", "geen fles of eten"], dia:["Luier", "geen luier"], awake:["Wakker", "te lang wakker zonder slaap"] };
+const issues = c => isPresent(c) ? ["eat", "dia", "awake"].filter(x => level(c, x) === "bad") : [];
+const warns = c => isPresent(c) ? ["eat", "dia", "awake"].filter(x => level(c, x) === "warn").length : 0;
+const score = c => issues(c).length * 100 + warns(c) * 10;
+const staffAt = h => SHIFTS.filter(([a, b]) => h >= a && h < b).length;
+const nowH = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
+const needFor = n => Math.ceil(n / 3);
+const hm = t => t ? new Date(t).toTimeString().slice(0, 5) : "";
+const withTime = (old, v) => { const d = new Date(old || Date.now()); const [h, m] = v.split(":"); d.setHours(+h, +m, 0, 0); return d.getTime(); };
+const initial = c => esc(c.name[0]);
 
-// ---- weergave ----
-function card(c) {
-  const isAbs = !!c.absent, bad = isAbs ? [] : issues(c), sl = !isAbs && sleepingNow(c);
-  const el = document.createElement("article");
-  el.className = "kid" + (bad.length ? " urgent" : "") + (sl ? " sleeping" : "") + (isAbs ? " absent" : "");
-  const chips = isAbs ? "" : ["eat","dia","awake"].map(x => {
-    const lv = level(c, x), m = since(c, x);
-    return `<div class="chip ${lv === "sl" ? "na" : lv === "ok" ? "" : lv}"><small>${LBL[x][0]}</small><b>${lv === "sl" ? "slaapt" : fmt(m)}</b></div>`;
-  }).join("");
-  const why = bad.length ? `<p class="why">Mist: ${bad.map(x => LBL[x][1]).join(" en ")}</p>` : "";
-  const o = cfg.open * 60, cl = cfg.close * 60, pos = t => { const d = new Date(t), m = d.getHours() * 60 + d.getMinutes(); return Math.max(0, Math.min(100, (m - o) / (cl - o) * 100)); };
-  const tl = isAbs ? "" : `<div class="tl" aria-hidden="true">` +
-    c.events.filter(e => e.t === "slaap").map(e => `<div class="s" style="left:${pos(e.start)}%;width:${Math.max(.8, pos(e.end || Date.now()) - pos(e.start))}%"></div>`).join("") +
-    c.events.filter(e => e.t !== "slaap").map(e => `<div class="e" style="left:${pos(e.at)}%">${{fles:"🍼",eten:"🍎",luier:"🧷"}[e.t]}</div>`).join("") +
-    `<div class="now" style="left:${pos(Date.now())}%"></div></div>`;
-  const tag = isAbs ? `<span class="tag">${c.absent}</span>` : bad.length ? `<span class="tag bad">Aandacht</span>` : sl ? `<span class="tag sl">Slaapt</span>` : "";
-  const acts = isAbs ? "" : `<div class="acts"><button data-a="fles">+ Fles</button><button data-a="eten">+ Eten</button><button data-a="luier">+ Luier</button><button data-a="slaap">${sl ? "Wakker" : "Slapen"}</button></div>`;
-  el.innerHTML = `<div class="top"><div class="av" style="background:${c.color}" aria-hidden="true">${c.name[0]}</div><div><div class="name">${c.name}</div><div class="age">${c.months} maanden${c.note ? " · " + c.note : ""}</div></div>${tag}</div>${why}<div class="chips">${chips}</div>${tl}${acts}`;
-  el.querySelectorAll("[data-a]").forEach(b => b.addEventListener("click", () => { act(c, b.dataset.a); render(); }));
-  if (!isAbs) el.append(evPanel(c));
-  return el;
-}
-const undoStack = [], openSet = new Set();
-let toastT;
-const snap = () => { undoStack.push(JSON.stringify(kids.map(c => c.events))); if (undoStack.length > 40) undoStack.shift(); $("#undo").disabled = false; };
-function doUndo() {
-  if (!undoStack.length) return;
-  const st = JSON.parse(undoStack.pop()); kids.forEach((c, i) => c.events = st[i]);
-  $("#undo").disabled = !undoStack.length; toast("Laatste wijziging ongedaan gemaakt", false); render();
-}
+// ---------- ongedaan maken ----------
+const undoStack = []; let toastT;
+const state = () => JSON.stringify({ kids, msgs, photos });
+const snap = () => { undoStack.push(state()); if (undoStack.length > 40) undoStack.shift(); $("#undo").disabled = false; };
+function doUndo() { if (!undoStack.length) return; ({ kids, msgs, photos } = JSON.parse(undoStack.pop())); $("#undo").disabled = !undoStack.length; toast("Laatste wijziging ongedaan gemaakt"); render(); }
 function toast(msg, withUndo) {
   const t = $("#toast"); t.replaceChildren(Object.assign(document.createElement("span"), { textContent: msg }));
   if (withUndo) { const b = document.createElement("button"); b.textContent = "Ongedaan maken"; b.onclick = () => { t.hidden = true; doUndo(); }; t.append(b); }
   t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 8000);
 }
-const hm = t => t ? new Date(t).toTimeString().slice(0, 5) : "";
-const withTime = (old, v) => { const d = new Date(old || Date.now()); const [h, m] = v.split(":"); d.setHours(+h, +m, 0, 0); return d.getTime(); };
-const NAMES = { fles:"Fles", eten:"Eten", luier:"Luier", slaap:"Slaap" };
+
+// ---------- registreren ----------
+function addEvent(c, t, d = "") {
+  snap(); const now = Date.now();
+  if (t === "slaap") { const open = c.events.find(e => e.t === "slaap" && e.end === null); if (open) open.end = now; else c.events.push({ t, start: now, end: null }); toast(`${c.name} ${open ? "is wakker" : "slaapt"}, geregistreerd`, true); }
+  else { c.events.push({ t, at: now, d }); toast(`${TYPES[t].l} geregistreerd voor ${c.name}`, true); }
+  render();
+}
+
+// ---------- weergave ----------
+let tab = "aanwezig", sortUrgent = true, focusKid = null, query = "", logFilter = "all";
+const openSet = new Set();
+const TABS = [["aanwezig", "Aanwezigheidslijst"], ["foto", "Fotoboek"], ["log", "Groepslogboek"], ["dagboek", "Dagboek"], ["kinderen", "Belangrijke kindgegevens"]];
+function go(t, kid) { tab = t; focusKid = kid || null; render(); }
+
+function chipsHtml(c) {
+  return ["eat", "dia", "awake"].map(x => { const lv = level(c, x), m = since(c, x);
+    return `<div class="chip ${lv === "sl" ? "na" : lv === "ok" ? "" : lv}"><small>${LBL[x][0]}</small><b>${lv === "sl" ? "slaapt" : fmt(m)}</b></div>`; }).join("");
+}
+const whyHtml = c => issues(c).length ? `<p class="why">Mist: ${issues(c).map(x => LBL[x][1]).join(" en ")}</p>` : "";
+
+function viewAanwezig() {
+  const pres = kids.filter(isPresent), planned = kids.filter(c => c.status !== "ziek"), h0 = nowH(), h = h0 < 6.5 || h0 >= 17.5 ? 10 : h0;
+  const staff = staffAt(h), need = needFor(pres.length), needy = pres.filter(c => issues(c).length);
+  let list = kids.filter(c => c.name.toLowerCase().includes(query.toLowerCase()));
+  list.sort((a, b) => (isPresent(b) - isPresent(a)) || (sortUrgent ? score(b) - score(a) : 0) || a.name.localeCompare(b.name));
+  const v = document.createElement("div");
+  v.innerHTML = `<div class="stats">
+    <div class="stat good"><b>${pres.length}</b><span>Aanwezig</span></div>
+    <div class="stat ${staff >= need ? "good" : "bad"}"><b>${staff} / ${need}</b><span>Medewerkers (1 : 3)</span></div>
+    <div class="stat"><b>${pres.length} / ${planned.length}</b><span>Verwacht</span></div>
+    <div class="stat ${needy.length ? "bad" : "good"}"><b>${needy.length}</b><span>Aandacht nodig</span></div></div>
+    <div class="bar"><input type="search" id="q" placeholder="Zoek op voornaam" aria-label="Zoek op voornaam" value="${esc(query)}">
+    <button id="sort">Sorteer: ${sortUrgent ? "aandacht eerst" : "alfabetisch"}</button><button id="plan">Planning details</button></div>
+    <h2>Aanwezigheidslijst</h2><div class="list" id="al"></div>`;
+  const al = v.querySelector("#al");
+  list.forEach(c => {
+    const bad = issues(c), r = document.createElement("div"); r.className = "row" + (bad.length ? " urgent" : "") + (isPresent(c) ? "" : " absent");
+    const unread = msgs.filter(m => m.kid === c.name && !m.read).length;
+    const times = c.status === "ziek" ? `<span class="strike">${c.arrive} – ${c.leave}</span> (Ziekte)` : c.status === "vertrokken" ? `${c.arrive} – ${c.leave} · vertrokken` : `${c.arrive} – ${c.leave}`;
+    r.innerHTML = `<div class="av" style="background:${c.color}" aria-hidden="true">${initial(c)}</div><div class="info"><div class="name">${esc(c.name)}</div>
+      <div class="times">${times}</div>${whyHtml(c)}<div class="links"><a data-g="dagboek">Dagboek</a><a data-g="kinderen">Kindkaart</a><a data-g="log">Berichten${unread ? " (" + unread + ")" : ""}</a>${c.allergy ? `<span class="tag al">${esc(c.allergy)}</span>` : ""}</div></div>
+      ${bad.length ? `<span class="tag bad">Aandacht</span>` : sleepingNow(c) && isPresent(c) ? `<span class="tag sl">Slaapt</span>` : ""}
+      ${c.status === "ziek" ? `<span class="tag">Ziek gemeld</span>` : `<button data-t="${c.status}">${isPresent(c) ? "Afmelden" : "Aanmelden"}</button>`}`;
+    r.querySelectorAll("[data-g]").forEach(a => a.onclick = () => go(a.dataset.g, c.name));
+    const tb = r.querySelector("[data-t]"); if (tb) tb.onclick = () => { snap(); c.status = isPresent(c) ? "vertrokken" : "aanwezig"; toast(`${c.name} ${isPresent(c) ? "aangemeld" : "afgemeld"}`, true); render(); };
+    al.append(r);
+  });
+  v.querySelector("#q").oninput = e => { query = e.target.value; const p = e.target.selectionStart; render(); const q = $("#q"); q.focus(); q.setSelectionRange(p, p); };
+  v.querySelector("#sort").onclick = () => { sortUrgent = !sortUrgent; render(); };
+  v.querySelector("#plan").onclick = planDialog;
+  return v;
+}
+
+function planDialog() {
+  const hrs = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
+  const cell = h => { const n = kids.filter(c => c.status !== "ziek" && mins(c.arrive) < (h + 1) * 60 && mins(c.leave) > h * 60).length, st = Math.min(staffAt(h), staffAt(h + .5)); return { n, need: needFor(n), st }; };
+  const cells = hrs.map(cell);
+  const m = $("#modal");
+  m.innerHTML = `<h2>Planning details vandaag</h2><p class="age">Rood = te weinig medewerkers voor de norm van 1 leidster per 3 baby's (demo-rooster: rond 12:30 is er even te weinig bezetting).</p>
+    <div style="overflow-x:auto"><table><tr><th></th>${hrs.map(h => `<th>${h}:00</th>`).join("")}</tr>
+    <tr><th>Kinderen</th>${cells.map(c => `<td>${c.n}</td>`).join("")}</tr>
+    <tr><th>Nodig</th>${cells.map(c => `<td>${c.need}</td>`).join("")}</tr>
+    <tr><th>Aanwezig</th>${cells.map(c => `<td class="${c.st < c.need ? "bad" : "ok"}">${c.st}</td>`).join("")}</tr></table></div>
+    <div style="text-align:right;margin-top:16px"><button id="x">Sluiten</button></div>`;
+  m.querySelector("#x").onclick = () => m.close(); m.showModal();
+}
+
 function evPanel(c) {
   const list = c.events.map((e, i) => ({ e, i })).sort((a, b) => (b.e.at || b.e.start) - (a.e.at || a.e.start));
   const det = document.createElement("details"); det.open = openSet.has(c.name);
   det.addEventListener("toggle", () => det.open ? openSet.add(c.name) : openSet.delete(c.name));
-  const sum = document.createElement("summary"); sum.textContent = `Registraties van vandaag (${list.length}): aanpassen of verwijderen`; det.append(sum);
-  if (!list.length) det.append(Object.assign(document.createElement("div"), { className: "age", textContent: "Nog niets geregistreerd." }));
+  det.innerHTML = `<summary>Registraties van vandaag (${list.length}): aanpassen of verwijderen</summary>` + (list.length ? "" : `<div class="age">Nog niets geregistreerd.</div>`);
   list.forEach(({ e, i }) => {
     const row = document.createElement("div"); row.className = "ev";
-    const l = document.createElement("span"); l.className = "l"; l.textContent = NAMES[e.t]; row.append(l);
-    const inp = (val, fn, label) => { const x = document.createElement("input"); x.type = "time"; x.value = hm(val); x.setAttribute("aria-label", label);
-      x.addEventListener("change", () => { snap(); fn(x.value); render(); }); return x; };
-    if (e.t === "slaap") {
-      row.append(inp(e.start, v => { if (v) e.start = withTime(e.start, v); }, "Begin slaap"), document.createTextNode("tot"),
-        inp(e.end, v => { e.end = v ? withTime(e.end || Date.now(), v) : null; }, "Einde slaap (leeg = slaapt nog)"));
-    } else row.append(inp(e.at, v => { if (v) e.at = withTime(e.at, v); }, "Tijd " + NAMES[e.t]));
-    const del = document.createElement("button"); del.className = "del"; del.textContent = "Verwijder"; del.setAttribute("aria-label", `Verwijder ${NAMES[e.t]} van ${c.name}`);
-    del.onclick = () => { snap(); c.events.splice(i, 1); toast(`${NAMES[e.t]} van ${c.name} verwijderd`, true); render(); };
+    row.innerHTML = `<span class="l">${TYPES[e.t].i} ${TYPES[e.t].l}${e.d ? " · " + esc(e.d) : ""}</span>`;
+    const inp = (val, fn, label) => { const x = document.createElement("input"); x.type = "time"; x.value = hm(val); x.setAttribute("aria-label", label); x.onchange = () => { snap(); fn(x.value); render(); }; return x; };
+    if (e.t === "slaap") row.append(inp(e.start, v => { if (v) e.start = withTime(e.start, v); }, "Begin slaap"), document.createTextNode("tot"), inp(e.end, v => { e.end = v ? withTime(e.end || Date.now(), v) : null; }, "Einde slaap (leeg = slaapt nog)"));
+    else row.append(inp(e.at, v => { if (v) e.at = withTime(e.at, v); }, "Tijd " + TYPES[e.t].l));
+    const del = document.createElement("button"); del.className = "del"; del.textContent = "Verwijder"; del.setAttribute("aria-label", `Verwijder ${TYPES[e.t].l} van ${c.name}`);
+    del.onclick = () => { snap(); c.events.splice(i, 1); toast(`${TYPES[e.t].l} van ${c.name} verwijderd`, true); render(); };
     row.append(del); det.append(row);
   });
   return det;
 }
-function act(c, a) {
-  snap();
-  const now = Date.now();
-  if (a === "slaap") { const open = c.events.find(e => e.t === "slaap" && e.end === null); if (open) open.end = now; else c.events.push({ t: "slaap", start: now, end: null }); }
-  else c.events.push({ t: a, at: now });
-  toast(a === "slaap" ? (c.events.some(e => e.t === "slaap" && e.end === null) ? `${c.name} slaapt` : `${c.name} is wakker`) + " geregistreerd" : `${NAMES[a]} geregistreerd voor ${c.name}`, true);
+
+function viewDagboek() {
+  const list = kids.filter(c => c.status !== "ziek");
+  list.sort((a, b) => (isPresent(b) - isPresent(a)) || (sortUrgent ? score(b) - score(a) : 0) || a.name.localeCompare(b.name));
+  const v = document.createElement("div");
+  v.innerHTML = `<div class="bar"><h2 style="margin:0;flex:1">Dagboek</h2><button id="sort">Sorteer: ${sortUrgent ? "aandacht eerst" : "alfabetisch"}</button></div><div class="grid" id="g"></div>`;
+  const g = v.querySelector("#g");
+  list.forEach(c => {
+    const bad = issues(c), isAbs = !isPresent(c), sl = !isAbs && sleepingNow(c), el = document.createElement("article");
+    el.dataset.kid = c.name; el.className = "kid" + (bad.length ? " urgent" : "") + (sl ? " sleeping" : "") + (isAbs ? " absent" : "");
+    const o = cfg.open * 60, cl = cfg.close * 60, pos = t => { const d = new Date(t), m = d.getHours() * 60 + d.getMinutes(); return Math.max(0, Math.min(100, (m - o) / (cl - o) * 100)); };
+    const tl = `<div class="tl" aria-hidden="true">` + c.events.filter(e => e.t === "slaap").map(e => `<div class="s" style="left:${pos(e.start)}%;width:${Math.max(.8, pos(e.end || Date.now()) - pos(e.start))}%"></div>`).join("") +
+      c.events.filter(e => e.t !== "slaap").map(e => `<div class="e" style="left:${pos(e.at)}%">${TYPES[e.t].i}</div>`).join("") + `<div class="now" style="left:${pos(Date.now())}%"></div></div>`;
+    const quick = QUICK.map(t => `<button class="${t === "slaap" && sl ? "pri" : ""}" data-t="${t}">${TYPES[t].i} ${t === "slaap" && sl ? "Wakker" : TYPES[t].l}</button>`).join("");
+    el.innerHTML = `<div class="top2"><div class="av" style="background:${c.color}" aria-hidden="true">${initial(c)}</div><div><div class="name">${esc(c.name)}</div><div class="age">${c.months} maanden${c.allergy ? " · " + esc(c.allergy) : ""}</div></div>
+      ${bad.length ? `<span class="tag bad">Aandacht</span>` : sl ? `<span class="tag sl">Slaapt</span>` : isAbs ? `<span class="tag">Vertrokken</span>` : ""}</div>${whyHtml(c)}
+      ${c.note ? `<p class="sched">${esc(c.note)}</p>` : ""}${isAbs ? "" : `<div class="chips">${chipsHtml(c)}</div>${tl}<div class="acts">${quick}</div>`}
+      <div style="margin-top:10px"><label><input type="checkbox" data-rep ${c.report ? "checked" : ""}> Dagverslag geschreven</label></div>`;
+    el.querySelectorAll("[data-t]").forEach(b => b.onclick = () => addEvent(c, b.dataset.t));
+    el.querySelector("[data-rep]").onchange = e => { snap(); c.report = e.target.checked; render(); };
+    el.append(evPanel(c)); g.append(el);
+  });
+  v.querySelector("#sort").onclick = () => { sortUrgent = !sortUrgent; render(); };
+  return v;
 }
+
+function viewLog() {
+  const v = document.createElement("div"), shown = msgs.filter(m => logFilter === "all" || !m.read);
+  shown.sort((a, b) => (!!b.tag - !!a.tag) || b.time.localeCompare(a.time));
+  v.innerHTML = `<div class="bar"><h2 style="margin:0;flex:1">Groepslogboek</h2><select id="f" aria-label="Filter"><option value="all">Alle berichten</option><option value="unread">Alleen ongelezen</option></select><button id="all">Markeer alles gelezen</button></div><div class="list" id="l"></div>`;
+  v.querySelector("#f").value = logFilter;
+  const l = v.querySelector("#l");
+  if (!shown.length) l.innerHTML = `<div class="age">Geen berichten.</div>`;
+  shown.forEach(m => {
+    const d = document.createElement("div"); d.className = "msg" + (m.read ? "" : " unread");
+    d.innerHTML = `<h3>${esc(m.title)} · ${esc(m.kid)} ${m.tag ? `<span class="tag al">${esc(m.tag)}</span>` : ""}</h3><p>${esc(m.text)}</p><small>Vandaag ${esc(m.time)}</small> ${m.read ? "" : `<button style="margin-left:10px;padding:6px 10px" data-r>Markeer als gelezen</button>`}`;
+    const b = d.querySelector("[data-r]"); if (b) b.onclick = () => { snap(); m.read = true; render(); };
+    l.append(d);
+  });
+  v.querySelector("#f").onchange = e => { logFilter = e.target.value; render(); };
+  v.querySelector("#all").onclick = () => { snap(); msgs.forEach(m => m.read = true); render(); };
+  return v;
+}
+
+function viewFoto() {
+  const pres = kids.filter(isPresent), noPhoto = pres.filter(c => c.consent.foto && !photos.some(p => p.kid === c.name));
+  const v = document.createElement("div");
+  v.innerHTML = `<div class="stats"><div class="stat"><b>${photos.filter(p => !p.shared).length}</b><span>Niet gedeeld</span></div><div class="stat"><b>${photos.length}</b><span>Vandaag</span></div>
+    <div class="stat ${noPhoto.length ? "bad" : "good"}"><b>${noPhoto.length}</b><span>Nog geen foto</span></div></div>
+    ${noPhoto.length ? `<p class="why">Nog geen foto van: ${noPhoto.map(c => esc(c.name)).join(", ")}</p>` : ""}
+    <div class="bar"><button class="pri" id="add">Foto's toevoegen</button><button id="share">Deel geselecteerde met ouders</button></div><h2>Recente foto's</h2><div class="ph" id="p"></div>
+    <p class="note">Kinderen zonder toestemming voor foto's staan niet in de lijst. In deze demo blijven foto's alleen in je browser.</p>`;
+  const p = v.querySelector("#p"), sel = new Set();
+  photos.forEach((ph, i) => { const c = kids.find(k => k.name === ph.kid), t = document.createElement("div"); t.className = "tile";
+    t.innerHTML = `<div class="img" style="background-color:${c ? c.color : "#888"};${ph.url ? `background-image:url(${ph.url});font-size:0` : ""}">📷</div><div class="m"><input type="checkbox" ${ph.shared ? "disabled checked" : ""} aria-label="Selecteer foto van ${esc(ph.kid)}"><div><b>${esc(ph.kid)}</b><br>${esc(ph.time)}${ph.shared ? " · gedeeld" : ""}</div></div>`;
+    const cb = t.querySelector("input"); cb.onchange = () => cb.checked ? sel.add(i) : sel.delete(i); p.append(t); });
+  v.querySelector("#share").onclick = () => { if (!sel.size) return toast("Selecteer eerst foto's"); snap(); sel.forEach(i => photos[i].shared = true); toast(`${sel.size} foto('s) gedeeld`, true); render(); };
+  v.querySelector("#add").onclick = () => photoDialog();
+  return v;
+}
+function photoDialog() {
+  const m = $("#modal"), pres = kids.filter(isPresent);
+  m.innerHTML = `<h2>Foto's toevoegen</h2><p class="age">Kies de kinderen op de foto. Kinderen zonder toestemming zijn uitgeschakeld.</p>
+    ${pres.map(c => `<label class="f"><span><input type="checkbox" name="k" value="${esc(c.name)}" ${c.consent.foto ? "" : "disabled"}> ${esc(c.name)}</span><span class="${c.consent.foto ? "yes" : "no"}">${c.consent.foto ? "toestemming" : "geen toestemming"}</span></label>`).join("")}
+    <label class="f">Foto's <input type="file" id="pf" accept="image/*" multiple></label>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button id="c">Annuleren</button><button class="pri" id="s">Toevoegen</button></div>`;
+  m.querySelector("#c").onclick = () => m.close();
+  m.querySelector("#s").onclick = () => {
+    const names = [...m.querySelectorAll("[name=k]:checked")].map(x => x.value), files = [...m.querySelector("#pf").files];
+    if (!names.length) return alert("Kies minstens één kind.");
+    snap(); const t = new Date().toTimeString().slice(0, 5);
+    names.forEach(n => { if (files.length) files.forEach(f => photos.push({ kid:n, time:t, shared:false, url:URL.createObjectURL(f) })); else photos.push({ kid:n, time:t, shared:false }); });
+    m.close(); toast("Foto('s) toegevoegd", true); render();
+  };
+  m.showModal();
+}
+
+function viewKinderen() {
+  const v = document.createElement("div"); v.innerHTML = `<h2>Belangrijke kindgegevens</h2><div class="grid" id="g"></div>`;
+  [...kids].sort((a, b) => a.name.localeCompare(b.name)).forEach(c => {
+    const el = document.createElement("article"); el.className = "kid"; el.dataset.kid = c.name;
+    const row = (l, key, val) => `<span>${l}</span><button data-c="${key}" class="${val ? "yes" : "no"}" style="padding:6px 10px">${val ? "Ja" : "Nee"}</button>`;
+    el.innerHTML = `<div class="top2"><div class="av" style="background:${c.color}" aria-hidden="true">${initial(c)}</div><div><div class="name">${esc(c.name)}</div><div class="age">${c.months} maanden · ${c.arrive} – ${c.leave}</div></div>${c.allergy ? `<span class="tag al">${esc(c.allergy)}</span>` : ""}</div>
+      <h3 style="margin:14px 0 4px;font-size:15px">Toestemmingen</h3><div class="cons">${row("Foto of video in het ouderportaal", "foto", c.consent.foto)}${row("Beeldmateriaal voor promotie", "promo", c.consent.promo)}${row("Toestemming gebruik dagboek", "dagboek", c.consent.dagboek)}<span>Naam op foto</span><b>${esc(c.consent.naam)}</b></div>
+      <h3 style="margin:14px 0 4px;font-size:15px">Kindnotities</h3><textarea aria-label="Kindnotities ${esc(c.name)}">${esc(c.note)}</textarea>
+      <h3 style="margin:14px 0 4px;font-size:15px">Rood na (uren zonder)</h3>
+      <label class="f">Fles of eten <input type="number" step="0.5" min="1" max="8" data-iv="eat" value="${c.iv.eat ?? cfg.eat}"></label>
+      <label class="f">Luier <input type="number" step="0.5" min="1" max="8" data-iv="dia" value="${c.iv.dia ?? cfg.dia}"></label>
+      <label class="f">Wakker <input type="number" step="0.5" min="1" max="8" data-iv="awake" value="${c.iv.awake ?? cfg.awake}"></label>`;
+    el.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { snap(); c.consent[b.dataset.c] = !c.consent[b.dataset.c]; render(); });
+    el.querySelector("textarea").onchange = e => { snap(); c.note = e.target.value; render(); };
+    el.querySelectorAll("[data-iv]").forEach(i => i.onchange = () => { const x = parseFloat(i.value); if (isNaN(x)) return; snap(); c.iv[i.dataset.iv] = x; render(); });
+    v.querySelector("#g").append(el);
+  });
+  return v;
+}
+
 function render() {
-  const pres = kids.filter(c => !c.absent), abs = kids.filter(c => c.absent);
-  const score = c => issues(c).length * 100 + ["eat","dia","awake"].filter(x => level(c, x) === "warn").length * 10;
-  pres.sort((a, b) => sortUrgent ? score(b) - score(a) || a.name.localeCompare(b.name) : a.name.localeCompare(b.name));
-  $("#present").replaceChildren(...pres.map(card));
-  $("#absent").replaceChildren(...abs.map(card)); $("#abs-h").hidden = !abs.length;
-  const needy = pres.filter(c => issues(c).length), need = Math.ceil(pres.length / 3);
-  $("#stats").innerHTML = `<div class="stat"><b>${pres.length}</b><span>aanwezig</span></div>` +
-    `<div class="stat ${cfg.staff >= need ? "good" : "bad"}"><b>${cfg.staff} / ${need}</b><span>medewerkers (1:3)</span></div>` +
-    `<div class="stat ${needy.length ? "bad" : "good"}"><b>${needy.length}</b><span>hebben aandacht nodig</span></div>`;
-  const al = $("#alert");
-  al.className = "alert " + (needy.length ? "bad" : "good");
-  al.textContent = needy.length ? `Let op: ${needy.map(c => c.name).join(", ")} ${needy.length > 1 ? "missen" : "mist"} iets. Zie de rode kaarten.` : "Alles bij. Geen kind mist iets.";
+  const pres = kids.filter(isPresent), needy = pres.filter(c => issues(c).length), unread = msgs.filter(m => !m.read).length;
+  $("#tabs").innerHTML = TABS.map(([k, l]) => `<button role="tab" aria-selected="${k === tab}" class="${k === tab ? "on" : ""}" data-k="${k}">${l}${k === "log" && unread ? `<span class="bdg gr">${unread}</span>` : ""}${k === "dagboek" && needy.length ? `<span class="bdg">${needy.length}</span>` : ""}</button>`).join("");
+  $("#tabs").querySelectorAll("button").forEach(b => b.onclick = () => go(b.dataset.k));
+  const al = $("#alert"); al.className = needy.length ? "bad" : "good"; al.replaceChildren();
+  if (needy.length) { al.append(document.createTextNode(`Let op, ${needy.length > 1 ? "deze kinderen missen" : "dit kind mist"} iets:`)); needy.forEach(c => { const b = document.createElement("button"); b.textContent = `${c.name}: ${issues(c).map(x => LBL[x][1]).join(" + ")}`; b.onclick = () => go("dagboek", c.name); al.append(b); }); }
+  else al.textContent = "Alles bij. Geen kind mist iets.";
   $("#date").textContent = new Date().toLocaleDateString("nl-NL", { weekday:"long", day:"numeric", month:"long" }) + " · bijgewerkt " + new Date().toLocaleTimeString("nl-NL", { hour:"2-digit", minute:"2-digit" });
+  const v = { aanwezig:viewAanwezig, foto:viewFoto, log:viewLog, dagboek:viewDagboek, kinderen:viewKinderen }[tab]();
+  $("#view").replaceChildren(v);
+  if (focusKid) { const t = [...document.querySelectorAll("[data-kid]")].find(e => e.dataset.kid === focusKid); if (t) { t.scrollIntoView({ block:"center" }); t.classList.add("flash"); } focusKid = null; }
 }
+
+// ---------- instellingen en data ----------
 $("#undo").onclick = doUndo;
-$("#sort").onclick = () => { sortUrgent = !sortUrgent; $("#sort").textContent = sortUrgent ? "Sorteer: aandacht eerst" : "Sorteer: alfabetisch"; render(); };
-
-// instellingen
-const dlg = $("#dlg"), map = { "s-eat":"eat", "s-dia":"dia", "s-awake":"awake", "s-staff":"staff", "s-open":"open", "s-close":"close" };
-$("#settings").onclick = () => { for (const id in map) $("#" + id).value = cfg[map[id]]; dlg.showModal(); };
-$("#close").onclick = () => dlg.close();
-for (const id in map) $("#" + id).addEventListener("input", e => { const v = parseFloat(e.target.value); if (!isNaN(v)) { cfg[map[id]] = v; save(); render(); } });
-
-// echte data later: JSON laden (zie README)
+$("#settings").onclick = () => {
+  const m = $("#modal");
+  m.innerHTML = `<h2>Instellingen</h2><p class="age">Standaard drempels. Per kind aan te passen onder Belangrijke kindgegevens.</p>
+    <label class="f">Maximaal uren zonder fles of eten <input type="number" id="s-eat" min="1" max="8" step="0.5" value="${cfg.eat}"></label>
+    <label class="f">Maximaal uren zonder luier <input type="number" id="s-dia" min="1" max="8" step="0.5" value="${cfg.dia}"></label>
+    <label class="f">Maximaal uren wakker <input type="number" id="s-awake" min="1" max="8" step="0.5" value="${cfg.awake}"></label>
+    <div style="text-align:right;margin-top:14px"><button id="x">Sluiten</button></div>`;
+  ["eat", "dia", "awake"].forEach(k => m.querySelector("#s-" + k).oninput = e => { const x = parseFloat(e.target.value); if (!isNaN(x)) { cfg[k] = x; saveCfg(); render(); } });
+  m.querySelector("#x").onclick = () => m.close(); m.showModal();
+};
 $("#load").onclick = () => $("#file").click();
 $("#file").onchange = async e => {
   try {
-    const d = JSON.parse(await e.target.files[0].text());
-    const pal = ["#e8590c","#1c7ed6","#9c36b5","#2b8a3e","#c2255c","#0b7285","#5f3dc4"];
-    kids = d.children.map((c, i) => ({ name: c.name, months: c.months ?? "?", color: pal[i % pal.length], arrive: c.arrive ? Date.parse(c.arrive) : null, note: c.note || "", absent: c.absent || "",
-      events: (c.events || []).map(ev => ev.type === "slaap" ? { t:"slaap", start: Date.parse(ev.start), end: ev.end ? Date.parse(ev.end) : null } : { t: ev.type, at: Date.parse(ev.time) }) }));
-    $(".demo").hidden = true; render();
+    const d = JSON.parse(await e.target.files[0].text()), pal = ["#e8590c", "#1c7ed6", "#9c36b5", "#2b8a3e", "#c2255c", "#0b7285", "#5f3dc4"];
+    kids = d.children.map((c, i) => mk({ name:c.name, months:c.months ?? "?", color:pal[i % pal.length], arrive:c.arriveTime || "07:00", leave:c.leaveTime || "17:00", status:c.status || (c.absent ? "ziek" : "aanwezig"), note:c.note || "", allergy:c.allergy || "",
+      base:c.arrive ? Date.parse(c.arrive) : ago(240), iv:c.intervals || {}, consent:Object.assign({ foto:true, promo:false, naam:"Voornaam", dagboek:true }, c.consent),
+      ev:[] })).map((k, i) => { k.events = (d.children[i].events || []).map(ev => ev.type === "slaap" ? { t:"slaap", start:Date.parse(ev.start), end:ev.end ? Date.parse(ev.end) : null } : { t:ev.type, at:Date.parse(ev.time), d:ev.detail || "" }); return k; });
+    msgs = []; photos = []; $(".demo").hidden = true; undoStack.length = 0; render();
   } catch (err) { alert("Kan dit bestand niet lezen. Zie de README voor het formaat."); }
   e.target.value = "";
 };
-render(); setInterval(() => { if (!(document.activeElement && document.activeElement.type === "time")) render(); }, 30000);
+render(); setInterval(() => { const a = document.activeElement; if (!(a && (a.type === "time" || a.tagName === "TEXTAREA" || a.type === "number" || a.type === "search")) && !$("#modal").open) render(); }, 30000);
 </script>
 </body>
 </html>
